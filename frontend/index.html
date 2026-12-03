@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b0f18">
+    <meta name="description" content="星座与梦境的轻松解读，仅供娱乐。">
+    <title>星梦智能助手</title>
+    <link rel="stylesheet" href="/css/app.css">
+    <script type="module" src="/js/app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar" id="app-header" hidden>
+        <a class="topbar__brand" href="#home" data-route="home" aria-label="星梦智能助手主页">
+          <span class="topbar__mark" aria-hidden="true">✦</span>
+          <span>星梦智能助手</span>
+        </a>
+        <nav class="topbar__nav" aria-label="主导航">
+          <button class="topbar__link" type="button" data-route="home" aria-current="page">主页</button>
+          <button class="topbar__link" type="button" data-route="constellation">星座分析</button>
+          <button class="topbar__link" type="button" data-route="dream">周公解梦</button>
+          <button class="topbar__link" type="button" data-route="history">历史记录</button>
+        </nav>
+        <div class="topbar__account">
+          <span class="topbar__username" id="current-username"></span>
+          <button class="button button--quiet" type="button" id="logout-button">退出</button>
+        </div>
+      </header>
+
+      <main class="app-shell__main">
+        <section class="auth-view" id="auth-view" aria-labelledby="auth-title">
+          <div class="auth-card surface">
+            <div class="auth-card__intro">
+              <span class="eyebrow">STAR DREAM · 轻松探索</span>
+              <h1 class="auth-card__title" id="auth-title">星梦智能助手</h1>
+              <p class="auth-card__subtitle">给星空与梦境，一点温柔的想象。</p>
+            </div>
+
+            <div class="auth-tabs" role="tablist" aria-label="账号入口">
+              <button class="auth-tabs__tab is-active" type="button" role="tab" id="login-tab"
+                aria-controls="login-form" aria-selected="true" data-auth-tab="login">登录</button>
+              <button class="auth-tabs__tab" type="button" role="tab" id="register-tab"
+                aria-controls="register-form" aria-selected="false" data-auth-tab="register">注册</button>
+            </div>
+
+            <p class="form-notice" id="auth-notice" role="status" aria-live="polite"></p>
+
+            <form class="form-stack" id="login-form" aria-labelledby="login-tab" novalidate>
+              <div class="field">
+                <label class="field__label" for="login-username">用户名</label>
+                <input class="field__input" id="login-username" name="username" autocomplete="username" required>
+                <span class="field__error" data-error="username"></span>
+              </div>
+              <div class="field">
+                <label class="field__label" for="login-password">密码</label>
+                <input class="field__input" id="login-password" name="password" type="password" autocomplete="current-password" required>
+                <span class="field__error" data-error="password"></span>
+              </div>
+              <button class="button button--primary form-stack__submit" type="submit" id="login-submit">登录</button>
+              <p class="auth-card__switch">还没有账号？<button class="text-button" type="button" data-auth-tab="register">立即注册</button></p>
+            </form>
+
+            <form class="form-stack" id="register-form" aria-labelledby="register-tab" hidden novalidate>
+              <div class="field">
+                <label class="field__label" for="register-username">用户名</label>
+                <input class="field__input" id="register-username" name="username" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required>
+                <span class="field__hint">3–20 位，仅限英文字母、数字和下划线</span>
+                <span class="field__error" data-error="username"></span>
+              </div>
+              <div class="field">
+                <label class="field__label" for="register-password">密码</label>
+                <input class="field__input" id="register-password" name="password" type="password" autocomplete="new-password" minlength="6" required>
+                <span class="field__error" data-error="password"></span>
+              </div>
+              <div class="field">
+                <label class="field__label" for="register-confirm-password">确认密码</label>
+                <input class="field__input" id="register-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="6" required>
+                <span class="field__error" data-error="confirmPassword"></span>
+              </div>
+              <div class="field">
+                <label class="field__label" for="register-email">邮箱</label>
+                <input class="field__input" id="register-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+                <span class="field__error" data-error="email"></span>
+              </div>
+              <button class="button button--primary form-stack__submit" type="submit" id="register-submit">创建账号</button>
+              <p class="auth-card__switch">已有账号？<button class="text-button" type="button" data-auth-tab="login">返回登录</button></p>
+            </form>
+            <p class="auth-card__disclaimer">星座、健康与梦境内容仅供娱乐，不作为诊断或确定性预测。</p>
+          </div>
+        </section>
+
+        <section class="home-view" id="home-view" aria-labelledby="home-title" hidden>
+          <div class="home-view__content">
+            <span class="eyebrow">你的灵感观测站</span>
+            <h1 class="home-view__title" id="home-title">星梦智能助手</h1>
+            <p class="home-view__subtitle">从一颗星，到一个梦。选一个此刻想探索的方向。</p>
+            <div class="entry-grid">
+              <button class="entry-card" type="button" data-route="constellation">
+                <span class="entry-card__icon entry-card__icon--teal" aria-hidden="true">✧</span>
+                <span class="entry-card__copy">
+                  <span class="entry-card__title">星座星盘分析</span>
+                  <span class="entry-card__subtitle">以太阳星座为线索，看看今日灵感</span>
+                </span>
+                <span class="entry-card__arrow" aria-hidden="true">→</span>
+              </button>
+              <button class="entry-card entry-card--dream" type="button" data-route="dream">
+                <span class="entry-card__icon entry-card__icon--violet" aria-hidden="true">☾</span>
+                <span class="entry-card__copy">
+                  <span class="entry-card__title">周公解梦</span>
+                  <span class="entry-card__subtitle">把梦说给星空听，收下一点温柔回应</span>
+                </span>
+                <span class="entry-card__arrow" aria-hidden="true">→</span>
+              </button>
+            </div>
+            <div class="home-view__secondary">
+              <button class="button button--quiet" type="button" data-route="history">查看历史记录</button>
+              <span class="home-view__dot" aria-hidden="true">·</span>
+              <button class="text-button" type="button" id="home-logout">退出账号</button>
+            </div>
+            <p class="home-view__disclaimer">这里的星座解读仅涉及太阳星座，不是专业完整星盘。所有解读仅供娱乐参考。</p>
+          </div>
+        </section>
+
+        <section class="workspace-view" id="constellation-view" aria-labelledby="constellation-title" hidden>
+          <div class="page-heading">
+            <div>
+              <h1 id="constellation-title">星座星盘分析</h1>
+              <p>仅依据出生日期计算太阳星座，并提供娱乐性解读，不是专业完整星盘。</p>
+            </div>
+            <button class="button button--quiet" type="button" data-route="home">返回主页</button>
+          </div>
+          <div class="analysis-layout">
+            <form class="surface form-surface form-stack" id="constellation-form" novalidate>
+              <div class="field">
+                <label class="field__label" for="birth-date">出生日期</label>
+                <input class="field__input" id="birth-date" name="birthDate" type="date" min="1970-01-01" max="2010-12-31" required>
+                <span class="field__error" data-error="birthDate"></span>
+              </div>
+              <div class="field">
+                <label class="field__label" for="birth-time">出生时间</label>
+                <input class="field__input" id="birth-time" name="birthTime" type="time" step="60" required>
+                <span class="field__error" data-error="birthTime"></span>
+              </div>
+              <div class="field">
+                <label class="field__label" for="birth-city">城市</label>
+                <input class="field__input" id="birth-city" name="city" maxlength="100" autocomplete="address-level2" required>
+                <span class="field__error" data-error="city"></span>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label class="field__label" for="constellation-gender">性别</label>
+                  <select class="field__input" id="constellation-gender" name="gender" required>
+                    <option value="">请选择</option><option value="男">男</option><option value="女">女</option>
+                  </select>
+                  <span class="field__error" data-error="gender"></span>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="relationship-status">情感状态</label>
+                  <select class="field__input" id="relationship-status" name="relationshipStatus" required>
+                    <option value="">请选择</option><option value="单身">单身</option><option value="恋爱">恋爱</option><option value="已婚">已婚</option>
+                  </select>
+                  <span class="field__error" data-error="relationshipStatus"></span>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field__label" for="constellation-occupation">职业</label>
+                <input class="field__input" id="constellation-occupation" name="occupation" maxlength="100" required>
+                <span class="field__error" data-error="occupation"></span>
+              </div>
+              <div class="field">
+                <label class="field__label" for="constellation-focus">测算关注点</label>
+                <textarea class="field__input field__input--textarea" id="constellation-focus" name="focus" maxlength="500" rows="3" required></textarea>
+                <span class="field__error" data-error="focus"></span>
+              </div>
+              <button class="button button--primary form-stack__submit" type="submit" id="constellation-submit">生成太阳星座解读</button>
+            </form>
+
+            <section class="surface result-surface" aria-labelledby="constellation-result-title">
+              <div class="result-surface__heading">
+                <span class="eyebrow">STAR NOTES</span>
+                <h2 id="constellation-result-title">你的星座解读</h2>
+              </div>
+              <div class="result-state" id="constellation-state" role="status" aria-live="polite">
+                <span class="result-state__symbol" aria-hidden="true">✧</span>
+                <p>填写左侧信息，开始一次轻松的自我探索。</p>
+              </div>
+              <div class="result-content" id="constellation-result" hidden></div>
+              <div class="result-error" id="constellation-error" hidden>
+                <p class="result-error__message" id="constellation-error-message"></p>
+                <button class="button button--quiet" type="button" id="constellation-retry">重新尝试</button>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="workspace-view" id="dream-view" aria-labelledby="dream-title" hidden>
+          <div class="page-heading">
+            <div>
+              <h1 id="dream-title">周公解梦</h1>
+              <p>把梦境当作了解感受的一扇小窗，不当作预言或诊断。</p>
+            </div>
+            <button class="button button--quiet" type="button" data-route="home">返回主页</button>
+          </div>
+          <div class="analysis-layout">
+            <form class="surface form-surface form-stack" id="dream-form" novalidate>
+              <div class="field">
+                <label class="field__label" for="dream-text">梦境</label>
+                <textarea class="field__input field__input--textarea" id="dream-text" name="dream" minlength="10" maxlength="10000" rows="5" required></textarea>
+                <span class="field__hint">请尽量描述你记得的内容，至少 10 个字符</span>
+                <span class="field__error" data-error="dream"></span>
+              </div>
+              <div class="field">
+                <label class="field__label" for="dream-time">做梦时间</label>
+                <input class="field__input" id="dream-time" name="dreamTime" type="datetime-local" step="60" required>
+                <span class="field__error" data-error="dreamTime"></span>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label class="field__label" for="dream-gender">性别</label>
+                  <select class="field__input" id="dream-gender" name="gender" required>
+                    <option value="">请选择</option><option value="男">男</option><option value="女">女</option>
+                  </select>
+                  <span class="field__error" data-error="gender"></span>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="dream-age-group">年龄</label>
+                  <select class="field__input" id="dream-age-group" name="ageGroup" required>
+                    <option value="">请选择</option><option value="18–25">18–25</option><option value="26–35">26–35</option><option value="36–45">36–45</option><option value="46–55">46–55</option><option value="56+">56+</option>
+                  </select>
+                  <span class="field__error" data-error="ageGroup"></span>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field__label" for="dream-occupation">职业</label>
+                <input class="field__input" id="dream-occupation" name="occupation" maxlength="100" required>
+                <span class="field__error" data-error="occupation"></span>
+              </div>
+              <div class="field">
+                <label class="field__label" for="dream-recent-state">近期状态</label>
+                <textarea class="field__input field__input--textarea" id="dream-recent-state" name="recentState" maxlength="1000" rows="3" required></textarea>
+                <span class="field__error" data-error="recentState"></span>
+              </div>
+              <div class="field">
+                <label class="field__label" for="dream-focus">解梦关注点</label>
+                <textarea class="field__input field__input--textarea" id="dream-focus" name="focus" maxlength="500" rows="2" required></textarea>
+                <span class="field__error" data-error="focus"></span>
+              </div>
+              <button class="button button--primary form-stack__submit" type="submit" id="dream-submit">开始解读</button>
+            </form>
+
+            <section class="surface result-surface" aria-labelledby="dream-result-title">
+              <div class="result-surface__heading">
+                <span class="eyebrow">DREAM NOTES</span>
+                <h2 id="dream-result-title">给这段梦一个温柔的回应</h2>
+              </div>
+              <div class="result-state" id="dream-state" role="status" aria-live="polite">
+                <span class="result-state__symbol result-state__symbol--violet" aria-hidden="true">☾</span>
+                <p>写下记得的片段，我们会陪你一起看看可能的心情线索。</p>
+              </div>
+              <div class="result-content" id="dream-result" hidden></div>
+              <div class="result-error" id="dream-error" hidden>
+                <p class="result-error__message" id="dream-error-message"></p>
+                <button class="button button--quiet" type="button" id="dream-retry">重新尝试</button>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="workspace-view" id="history-view" aria-labelledby="history-title" hidden>
+          <div class="page-heading">
+            <div>
+              <h1 id="history-title">历史记录</h1>
+              <p>只显示当前账号已完成并保存的解读。</p>
+            </div>
+            <button class="button button--quiet" type="button" data-route="home">返回主页</button>
+          </div>
+          <section class="surface history-surface" aria-label="个人分析历史">
+            <div class="history-toolbar">
+              <label class="field__label" for="history-type">记录类型</label>
+              <select class="field__input history-toolbar__select" id="history-type" name="type">
+                <option value="all">全部</option>
+                <option value="constellation">星座分析</option>
+                <option value="dream">周公解梦</option>
+              </select>
+            </div>
+            <div class="history-detail surface" id="history-detail" hidden>
+              <div class="history-detail__heading">
+                <div>
+                  <span class="eyebrow" id="history-detail-type"></span>
+                  <h2>已保存的解读</h2>
+                </div>
+                <button class="button button--quiet" type="button" id="history-detail-close">返回列表</button>
+              </div>
+              <p class="history-detail__date" id="history-detail-date"></p>
+              <div class="result-content" id="history-detail-result"></div>
+            </div>
+            <div class="history-state" id="history-state" role="status" aria-live="polite" hidden></div>
+            <div class="history-empty" id="history-empty" hidden>
+              <span class="result-state__symbol" aria-hidden="true">✧</span>
+              <p>这里还没有记录。完成一次解读后，它会出现在这里。</p>
+            </div>
+            <div class="history-error" id="history-error" role="alert" hidden>
+              <p class="result-error__message" id="history-error-message"></p>
+              <button class="button button--quiet" type="button" id="history-retry">重新加载</button>
+            </div>
+            <ul class="history-list" id="history-list" aria-label="分析记录列表"></ul>
+            <nav class="history-pagination" id="history-pagination" aria-label="历史记录分页" hidden>
+              <button class="button button--quiet" type="button" id="history-previous">上一页</button>
+              <span class="history-pagination__label" id="history-page-label"></span>
+              <button class="button button--quiet" type="button" id="history-next">下一页</button>
+            </nav>
+          </section>
+        </section>
+      </main>
+      <div class="toast" id="global-toast" role="status" aria-live="polite" hidden></div>
+    </div>
+  </body>
+</html>

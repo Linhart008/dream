@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0f18">
+  <title>星梦智能助手 · 原型演示</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0f18;
+      --surface: #111925;
+      --surface-2: #151e2b;
+      --line: #2a3a4e;
+      --line-strong: #3c516a;
+      --text: #eef2f8;
+      --muted: #94a1b4;
+      --muted-2: #738196;
+      --teal: #67d9c7;
+      --violet: #a18aff;
+      --danger: #ff929b;
+      --success: #7be0be;
+      --sidebar: 286px;
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { min-width: 320px; min-height: 100%; margin: 0; }
+    body {
+      color: var(--text);
+      background: radial-gradient(ellipse at 74% 0%, rgba(46, 82, 113, .12), transparent 31rem), linear-gradient(135deg, #0b0f18, #0c111b);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--teal);
+      outline-offset: 3px;
+    }
+    button:disabled { cursor: not-allowed; opacity: .58; }
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { width: 20px; height: 20px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .app-shell { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      position: sticky; top: 0; display: flex; height: 100vh; min-height: 600px; flex-direction: column;
+      padding: 28px 20px 20px; border-right: 1px solid rgba(49, 66, 87, .62);
+      background: linear-gradient(180deg, rgba(15, 22, 33, .94), rgba(12, 18, 28, .97));
+    }
+    .brand { display: flex; min-height: 42px; align-items: center; gap: 12px; padding: 0 10px; color: #f5f7fb; font-size: 18px; font-weight: 700; letter-spacing: .035em; white-space: nowrap; }
+    .brand .icon { width: 24px; height: 24px; color: var(--violet); }
+    .primary-nav { display: grid; gap: 8px; margin-top: 55px; }
+    .nav-link, .nav-logout {
+      display: flex; min-height: 52px; align-items: center; gap: 14px; padding: 0 14px;
+      border: 1px solid transparent; border-radius: 11px; background: transparent; color: #b5c0ce;
+      cursor: pointer; font-size: 14px; font-weight: 560; text-align: left;
+      transition: color 150ms ease, background 150ms ease, border-color 150ms ease;
+    }
+    .nav-link:hover, .nav-logout:hover { border-color: rgba(98, 123, 151, .2); background: rgba(32, 45, 63, .5); color: var(--text); }
+    .nav-link[aria-current="page"] { border-color: rgba(103, 217, 199, .17); background: linear-gradient(100deg, rgba(52, 116, 123, .27), rgba(53, 72, 101, .18)); color: #eaf9f6; }
+    .nav-link[aria-current="page"] .icon { color: var(--teal); }
+    .nav-link .icon, .nav-logout .icon { color: #8b9aae; }
+    .sidebar-spacer { flex: 1; }
+    .prototype-note {
+      display: flex; align-items: flex-start; gap: 8px; margin: 16px 7px 12px; padding: 12px;
+      border: 1px solid rgba(51, 72, 91, .56); border-radius: 11px; background: rgba(15, 24, 35, .7);
+      color: #9eacbe; font-size: 10px; line-height: 1.55;
+    }
+    .prototype-note .icon { width: 15px; height: 15px; margin-top: 1px; color: var(--teal); }
+    .nav-logout { min-height: 45px; margin-top: 2px; }
+    .workspace { min-width: 0; padding: 0 clamp(26px, 4vw, 70px) 46px; }
+    .topbar {
+      display: flex; min-height: 70px; align-items: center; justify-content: space-between; gap: 18px;
+      border-bottom: 1px solid rgba(49, 66, 87, .4); color: var(--muted); font-size: 11px;
+    }
+    .demo-status { display: inline-flex; align-items: center; gap: 8px; letter-spacing: .02em; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 8px rgba(103, 217, 199, .42); }
+    .account-status { display: flex; align-items: center; gap: 12px; color: #c1cad6; }
+    .account-label { max-width: 230px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .quiet-button {
+      display: inline-flex; min-height: 34px; align-items: center; justify-content: center; gap: 7px; padding: 0 10px;
+      border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--muted);
+      cursor: pointer; font-size: 11px;
+    }
+    .quiet-button:hover { border-color: var(--line); background: rgba(28, 40, 56, .65); color: var(--text); }
+    .quiet-button .icon { width: 15px; height: 15px; }
+    .view { min-width: 0; }
+
+    .home-view { display: flex; min-height: calc(100vh - 120px); flex-direction: column; align-items: center; justify-content: center; padding: 30px 0 64px; }
+    .home-title { margin: 0 0 clamp(42px, 6.5vh, 72px); color: #f3f6fb; font-size: clamp(36px, 4.1vw, 62px); font-weight: 670; letter-spacing: .08em; line-height: 1.18; text-align: center; }
+    .entry-grid { display: grid; width: min(100%, 1080px); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+    .entry-card {
+      display: grid; min-height: 166px; grid-template-columns: 70px minmax(0, 1fr) 20px; align-items: center; gap: 22px; padding: 25px;
+      border: 1px solid rgba(71, 93, 117, .58); border-radius: 18px;
+      background: linear-gradient(145deg, rgba(19, 30, 43, .93), rgba(16, 24, 36, .9));
+      cursor: pointer; text-align: left;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+    }
+    .entry-card:hover { transform: translateY(-2px); border-color: rgba(103, 217, 199, .58); background: linear-gradient(145deg, rgba(24, 40, 52, .98), rgba(19, 29, 43, .96)); box-shadow: 0 18px 42px rgba(0, 0, 0, .18); }
+    .entry-card.dream-entry:hover { border-color: rgba(161, 138, 255, .72); }
+    .entry-icon-wrap { display: grid; width: 66px; height: 66px; place-items: center; border: 1px solid rgba(103, 217, 199, .15); border-radius: 15px; background: rgba(57, 135, 132, .14); color: var(--teal); }
+    .dream-entry .entry-icon-wrap { border-color: rgba(161, 138, 255, .18); background: rgba(114, 90, 186, .16); color: var(--violet); }
+    .entry-icon-wrap .icon { width: 31px; height: 31px; }
+    .entry-copy { display: grid; gap: 7px; }
+    .entry-title { color: #edf2f8; font-size: 21px; font-weight: 640; }
+    .entry-subtitle { color: #95a4b8; font-size: 13px; }
+    .entry-arrow { width: 18px; height: 18px; color: #94a3b5; }
+
+    .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 22px; margin: 32px 0 22px; }
+    .page-heading h1 { margin: 0; color: #f0f4fa; font-size: clamp(26px, 2.35vw, 35px); font-weight: 650; letter-spacing: .02em; line-height: 1.25; }
+    .page-heading p { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+    .heading-note { color: #8290a4; font-size: 11px; white-space: nowrap; }
+    .analysis-layout { display: grid; grid-template-columns: minmax(350px, .82fr) minmax(0, 1.18fr); align-items: start; gap: 17px; padding-bottom: 28px; }
+    .surface { min-width: 0; border: 1px solid rgba(52, 71, 94, .78); border-radius: 15px; background: linear-gradient(160deg, rgba(17, 25, 37, .98), rgba(15, 22, 33, .98)); }
+    .form-surface { padding: 23px 23px 19px; }
+    .surface-title { margin: 0 0 17px; color: #e6ebf3; font-size: 15px; font-weight: 620; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
+    .field { min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { display: flex; align-items: baseline; gap: 6px; margin: 0 0 6px; color: #d4dce7; font-size: 11px; font-weight: 560; }
+    .required-mark { color: var(--teal); font-size: 10px; }
+    .field input, .field select, .field textarea {
+      display: block; width: 100%; min-width: 0; min-height: 42px; padding: 9px 11px;
+      border: 1px solid #35465d; border-radius: 8px; background: #121b28; color: #eef3f9;
+      font-size: 12px; line-height: 1.45; transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
+    }
+    .field input::placeholder, .field textarea::placeholder { color: #708096; opacity: 1; }
+    .field input:hover, .field select:hover, .field textarea:hover { border-color: #50647e; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: rgba(103, 217, 199, .82); background: #141f2d; box-shadow: 0 0 0 3px rgba(103, 217, 199, .09); outline: none; }
+    .field input[aria-invalid="true"], .field select[aria-invalid="true"], .field textarea[aria-invalid="true"] { border-color: rgba(255, 146, 155, .85); }
+    .field textarea { min-height: 92px; resize: vertical; }
+    .field select { cursor: pointer; }
+    .field input[type="date"], .field input[type="time"], .field input[type="datetime-local"] { color-scheme: dark; }
+    .field-error { min-height: 0; margin-top: 4px; color: var(--danger); font-size: 10px; }
+    .field-error:empty { display: none; }
+    .field-hint { margin: 5px 0 0; color: var(--muted-2); font-size: 10px; line-height: 1.45; }
+    .primary-button {
+      display: inline-flex; min-height: 45px; align-items: center; justify-content: center; gap: 8px; padding: 0 18px;
+      border: 1px solid rgba(111, 221, 205, .43); border-radius: 9px;
+      background: linear-gradient(100deg, #2ea895, #35b9a8); color: #071916;
+      cursor: pointer; font-size: 13px; font-weight: 700; letter-spacing: .015em; box-shadow: 0 6px 17px rgba(24, 139, 122, .16);
+      transition: filter 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+    }
+    .primary-button:hover { filter: brightness(1.08); box-shadow: 0 9px 21px rgba(24, 139, 122, .22); }
+    .primary-button:active { transform: translateY(1px); }
+    .primary-button .icon { width: 16px; height: 16px; }
+    .primary-button.violet { border-color: rgba(169, 149, 255, .47); background: linear-gradient(100deg, #7155d5, #8065e8); color: #fbfaff; box-shadow: 0 6px 18px rgba(99, 75, 191, .18); }
+    .form-actions { display: grid; gap: 9px; margin-top: 18px; }
+    .form-actions .primary-button { width: 100%; }
+    .disclaimer { margin: 0; color: #8896a9; font-size: 10px; line-height: 1.55; }
+    .demo-controls { margin-top: 12px; border-top: 1px solid rgba(51, 69, 90, .54); padding-top: 9px; }
+    .demo-controls summary { width: fit-content; color: #8290a4; cursor: pointer; font-size: 10px; user-select: none; }
+    .demo-control-row { display: flex; align-items: center; gap: 9px; margin-top: 9px; }
+    .demo-control-row label { color: #a5b2c2; font-size: 10px; }
+    .demo-control-row select { min-height: 30px; min-width: 150px; padding: 4px 8px; border: 1px solid #35465d; border-radius: 7px; background: #111a26; color: #dfe6ef; font-size: 10px; }
+
+    .result-surface { min-height: 480px; padding: 20px 20px 17px; }
+    .result-header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
+    .result-mark { display: grid; width: 31px; height: 31px; flex: 0 0 auto; place-items: center; border: 1px solid rgba(103, 217, 199, .2); border-radius: 50%; background: rgba(65, 163, 146, .13); color: var(--teal); }
+    .result-mark .icon { width: 15px; height: 15px; }
+    .result-heading { min-width: 0; }
+    .result-heading h2 { margin: 0; color: #eaf1f7; font-size: 14px; font-weight: 650; }
+    .result-heading p { margin: 3px 0 0; color: var(--muted); font-size: 10px; }
+    .demo-pill { display: inline-flex; flex: 0 0 auto; align-items: center; margin-left: auto; padding: 3px 7px; border: 1px solid rgba(103, 217, 199, .18); border-radius: 999px; background: rgba(44, 126, 116, .12); color: #98dfd2; font-size: 9px; }
+    .result-placeholder, .empty-state { display: grid; min-height: 330px; align-content: center; justify-items: center; padding: 28px 18px; color: var(--muted); text-align: center; }
+    .placeholder-icon { display: grid; width: 54px; height: 54px; place-items: center; margin-bottom: 14px; border: 1px solid rgba(69, 94, 117, .58); border-radius: 15px; background: rgba(25, 37, 52, .52); color: #8ea2b8; }
+    .placeholder-icon .icon { width: 24px; height: 24px; }
+    .result-placeholder strong, .empty-state strong { color: #d5deea; font-size: 13px; font-weight: 600; }
+    .result-placeholder p, .empty-state p { max-width: 335px; margin: 7px 0 0; color: #8998ac; font-size: 11px; }
+    .loading-content { display: grid; justify-items: center; gap: 11px; padding: 66px 18px; color: #c7d3e0; text-align: center; }
+    .spinner { width: 29px; height: 29px; border: 2px solid rgba(103, 217, 199, .2); border-top-color: var(--teal); border-radius: 50%; animation: spin 800ms linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-content p { margin: 0; font-size: 12px; }
+    .loading-content small { color: var(--muted); font-size: 10px; }
+    .error-state { display: grid; justify-items: center; padding: 58px 18px 40px; text-align: center; }
+    .error-state .result-mark { width: 40px; height: 40px; margin-bottom: 12px; border-color: rgba(255, 146, 155, .2); background: rgba(165, 63, 74, .12); color: var(--danger); }
+    .error-state h3 { margin: 0; color: #f0dfe2; font-size: 14px; font-weight: 640; }
+    .error-state p { max-width: 360px; margin: 7px 0 16px; color: var(--muted); font-size: 11px; }
+    .error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .secondary-button { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; border: 1px solid #3a4c62; border-radius: 8px; background: rgba(24, 35, 49, .72); color: #d6dee9; cursor: pointer; font-size: 11px; font-weight: 560; }
+    .secondary-button:hover { border-color: #60758e; background: rgba(34, 48, 66, .82); }
+    .secondary-button .icon { width: 14px; height: 14px; }
+    .result-body { display: grid; gap: 8px; }
+    .result-sign { display: flex; min-height: 72px; align-items: center; gap: 12px; padding: 11px 13px; border: 1px solid rgba(161, 138, 255, .28); border-radius: 11px; background: linear-gradient(105deg, rgba(103, 83, 170, .2), rgba(30, 38, 56, .55)); }
+    .sign-glyph { display: grid; width: 42px; height: 42px; flex: 0 0 auto; place-items: center; border: 1px solid rgba(161, 138, 255, .34); border-radius: 11px; background: rgba(112, 91, 184, .16); color: #b3a0ff; }
+    .sign-glyph .icon { width: 24px; height: 24px; }
+    .sign-copy { display: grid; gap: 3px; }
+    .result-kicker { color: #a9b4c4; font-size: 9px; }
+    .sign-name { color: #f0edff; font-size: 16px; font-weight: 650; }
+    .result-row { display: grid; grid-template-columns: 126px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 54px; padding: 9px 11px; border: 1px solid rgba(54, 72, 94, .65); border-radius: 9px; background: rgba(20, 29, 42, .66); }
+    .result-row-label { display: flex; min-width: 0; align-items: center; gap: 8px; padding-right: 10px; border-right: 1px solid rgba(77, 95, 117, .58); color: #dfe5ee; font-size: 11px; font-weight: 610; }
+    .result-row-label .icon { width: 16px; height: 16px; color: var(--teal); }
+    .result-row:nth-child(3n) .result-row-label .icon { color: var(--violet); }
+    .result-row-copy { color: #b1bdcd; font-size: 10px; line-height: 1.6; }
+    .result-row.advice-row { min-height: 62px; }
+    .result-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .result-duo .result-row { grid-template-columns: 1fr; min-height: 46px; gap: 2px; }
+    .result-duo .result-row-label { border: 0; padding: 0; }
+    .result-duo .result-row-copy { padding-left: 24px; color: #d6dce7; }
+    .result-advice-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .result-advice-list li { display: flex; align-items: flex-start; gap: 8px; color: #b8c4d2; font-size: 10px; line-height: 1.55; }
+    .result-advice-list li::before { width: 5px; height: 5px; flex: 0 0 auto; margin-top: 5px; border-radius: 50%; background: var(--teal); content: ""; }
+    .rating-row { display: flex; align-items: center; gap: 10px; }
+    .rating-chip { display: inline-flex; min-width: 64px; justify-content: center; padding: 4px 8px; border: 1px solid rgba(103, 217, 199, .26); border-radius: 999px; background: rgba(50, 131, 118, .15); color: #8de3d3; font-size: 10px; font-weight: 620; }
+    .result-disclaimer { display: flex; justify-content: space-between; gap: 12px; margin-top: 11px; color: #8593a6; font-size: 9px; line-height: 1.5; }
+
+    .auth-shell { display: grid; min-height: calc(100vh - 71px); grid-template-columns: minmax(0, .9fr) minmax(400px, 1.1fr); align-items: center; gap: clamp(32px, 6vw, 110px); padding: 35px clamp(8px, 5vw, 78px) 52px; }
+    .auth-intro { max-width: 510px; }
+    .auth-title { margin: 0; color: #f0f4fa; font-size: clamp(36px, 4.25vw, 60px); font-weight: 670; letter-spacing: .06em; line-height: 1.22; }
+    .auth-intro-note { max-width: 390px; margin: 18px 0 0; color: #91a0b5; font-size: 13px; line-height: 1.75; }
+    .auth-flag { display: inline-flex; align-items: center; gap: 8px; margin-top: 29px; color: #90dcd0; font-size: 10px; }
+    .auth-flag .status-dot { width: 6px; height: 6px; }
+    .auth-panel { width: min(100%, 510px); justify-self: center; padding: clamp(24px, 3vw, 40px); border: 1px solid rgba(57, 77, 101, .78); border-radius: 17px; background: linear-gradient(145deg, rgba(16, 24, 36, .96), rgba(14, 21, 32, .98)); box-shadow: 0 24px 68px rgba(0, 0, 0, .16); }
+    .auth-tabs { display: grid; grid-template-columns: repeat(2, 1fr); border-bottom: 1px solid #34475c; }
+    .auth-tab { position: relative; min-height: 48px; border: 0; background: transparent; color: #8594a9; cursor: pointer; font-size: 16px; font-weight: 600; }
+    .auth-tab:hover { color: #dfe6ef; }
+    .auth-tab[aria-selected="true"] { color: #f0f3f8; }
+    .auth-tab[aria-selected="true"]::after { position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; border-radius: 2px; background: var(--teal); content: ""; }
+    .auth-form { display: grid; gap: 15px; padding-top: 24px; }
+    .auth-form .field input { min-height: 47px; font-size: 13px; }
+    .auth-form .primary-button { min-height: 49px; margin-top: 4px; }
+    .auth-message { min-height: 17px; margin: -4px 0 0; color: var(--danger); font-size: 11px; }
+    .auth-message.success { color: var(--success); }
+    .auth-hint { margin: 16px 0 0; color: #8291a5; font-size: 10px; line-height: 1.7; }
+    .auth-footer { margin-top: 15px; color: #77869b; font-size: 9px; text-align: center; }
+    .auth-demo-controls { margin-top: 12px; }
+
+    .history-toolbar { display: flex; min-height: 55px; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 13px; padding-bottom: 12px; border-bottom: 1px solid rgba(51, 69, 90, .56); }
+    .filter-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-tab { min-height: 32px; padding: 0 12px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: #94a2b4; cursor: pointer; font-size: 11px; }
+    .filter-tab:hover { background: rgba(35, 49, 68, .52); color: #e5ebf3; }
+    .filter-tab[aria-pressed="true"] { border-color: rgba(103, 217, 199, .2); background: rgba(52, 124, 117, .18); color: #b4f0e6; }
+    .history-layout { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(340px, .96fr); align-items: start; gap: 16px; }
+    .history-list-surface, .history-detail-surface { min-height: 450px; padding: 17px; }
+    .history-list-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 9px; }
+    .history-list-head h2 { margin: 0; color: #dce4ee; font-size: 12px; font-weight: 620; }
+    .history-count { color: #8493a7; font-size: 9px; }
+    .history-records { display: grid; }
+    .history-record { display: grid; width: 100%; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 12px 4px; border: 0; border-bottom: 1px solid rgba(51, 69, 90, .48); background: transparent; color: inherit; cursor: pointer; text-align: left; }
+    .history-record:hover, .history-record[aria-current="true"] { background: rgba(28, 42, 58, .5); }
+    .history-record:first-child { border-top: 1px solid rgba(51, 69, 90, .48); }
+    .history-record-icon { display: grid; width: 31px; height: 31px; place-items: center; border: 1px solid rgba(103, 217, 199, .17); border-radius: 9px; background: rgba(55, 128, 118, .12); color: var(--teal); }
+    .history-record[data-type="dream"] .history-record-icon { border-color: rgba(161, 138, 255, .2); background: rgba(119, 93, 187, .13); color: var(--violet); }
+    .history-record-icon .icon { width: 16px; height: 16px; }
+    .history-record-copy { display: grid; min-width: 0; gap: 3px; }
+    .history-record-title { overflow: hidden; color: #dbe3ed; font-size: 11px; font-weight: 590; text-overflow: ellipsis; white-space: nowrap; }
+    .history-record-time { color: #8190a4; font-size: 9px; }
+    .record-type-tag { color: #8f9caf; font-size: 9px; white-space: nowrap; }
+    .history-pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; color: #95a3b5; font-size: 10px; }
+    .pagination-controls { display: flex; align-items: center; gap: 7px; }
+    .pagination-button { display: inline-flex; width: 29px; height: 29px; align-items: center; justify-content: center; border: 1px solid #34465b; border-radius: 7px; background: rgba(22, 32, 46, .8); color: #c5ced9; cursor: pointer; }
+    .pagination-button:hover:not(:disabled) { border-color: #627891; color: #fff; }
+    .pagination-button .icon { width: 14px; height: 14px; }
+    .page-number { min-width: 40px; color: #d5dce6; text-align: center; }
+    .history-detail-surface { position: sticky; top: 18px; }
+    .detail-placeholder { display: grid; min-height: 380px; align-content: center; justify-items: center; color: var(--muted); text-align: center; }
+    .detail-placeholder p { max-width: 285px; margin: 8px 0 0; color: #8998ab; font-size: 10px; }
+    .detail-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 13px; padding-bottom: 11px; border-bottom: 1px solid rgba(52, 71, 94, .65); color: #9ba9bb; font-size: 9px; }
+    .detail-meta strong { color: #dfe6ef; font-size: 11px; font-weight: 600; }
+    .history-detail-surface .result-body { gap: 7px; }
+    .history-detail-surface .result-row { min-height: 48px; }
+    .history-detail-surface .result-sign { min-height: 62px; }
+    .history-detail-surface .result-disclaimer { margin-top: 9px; }
+    .history-demo-controls { margin-top: 13px; }
+    .empty-state { min-height: 280px; }
+    .empty-state .primary-button { min-height: 36px; margin-top: 14px; font-size: 10px; }
+    .toast-region { position: fixed; z-index: 30; top: 16px; right: 20px; display: grid; max-width: min(410px, calc(100vw - 32px)); gap: 7px; pointer-events: none; }
+    .toast { padding: 10px 13px; border: 1px solid rgba(103, 217, 199, .22); border-radius: 9px; background: rgba(17, 27, 39, .98); color: #dbebe8; font-size: 11px; box-shadow: 0 12px 30px rgba(0, 0, 0, .3); animation: toast-in 170ms ease-out; }
+    .toast.error { border-color: rgba(255, 146, 155, .32); color: #ffe1e4; }
+    @keyframes toast-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 1450px) {
+      :root { --sidebar: 252px; }
+      .workspace { padding-right: 36px; padding-left: 36px; }
+      .entry-grid { width: min(100%, 960px); gap: 17px; }
+      .entry-card { min-height: 150px; grid-template-columns: 58px minmax(0, 1fr) 18px; gap: 16px; padding: 21px; }
+      .entry-icon-wrap { width: 56px; height: 56px; }
+      .entry-icon-wrap .icon { width: 27px; height: 27px; }
+      .entry-title { font-size: 18px; }
+      .analysis-layout { grid-template-columns: minmax(325px, .86fr) minmax(0, 1.14fr); gap: 13px; }
+      .form-surface, .result-surface { padding-right: 17px; padding-left: 17px; }
+      .result-row { grid-template-columns: 112px minmax(0, 1fr); gap: 9px; }
+      .history-layout { grid-template-columns: minmax(0, 1fr) minmax(320px, .92fr); gap: 13px; }
+    }
+    @media (max-width: 1120px) {
+      .analysis-layout, .history-layout { grid-template-columns: 1fr; }
+      .result-surface { min-height: 340px; }
+      .history-detail-surface { position: static; min-height: 340px; }
+      .auth-shell { grid-template-columns: minmax(0, .8fr) minmax(350px, 1fr); gap: 30px; padding-right: 10px; padding-left: 10px; }
+    }
+    @media (max-width: 820px) {
+      .app-shell { display: block; }
+      .sidebar { position: sticky; z-index: 20; top: 0; display: block; width: 100%; height: auto; min-height: 0; padding: 9px 13px 8px; border-right: 0; border-bottom: 1px solid rgba(49, 66, 87, .62); background: rgba(12, 18, 28, .97); backdrop-filter: blur(15px); }
+      .brand { min-height: 32px; padding: 0 4px; font-size: 14px; }
+      .brand .icon { width: 19px; height: 19px; }
+      .primary-nav { display: flex; gap: 4px; margin-top: 8px; overflow-x: auto; scrollbar-width: none; }
+      .primary-nav::-webkit-scrollbar { display: none; }
+      .nav-link, .nav-logout { min-height: 36px; flex: 0 0 auto; gap: 6px; padding: 0 8px; border-radius: 7px; font-size: 10px; white-space: nowrap; }
+      .nav-link .icon, .nav-logout .icon { width: 15px; height: 15px; }
+      .sidebar-spacer, .prototype-note { display: none; }
+      .nav-logout { margin-left: auto; }
+      .workspace { padding: 0 20px 34px; }
+      .topbar { min-height: 48px; font-size: 9px; }
+      .account-status { gap: 6px; }
+      .account-label { max-width: 130px; }
+      .quiet-button { min-height: 29px; font-size: 9px; }
+      .home-view { min-height: calc(100svh - 120px); padding: 52px 0 55px; }
+      .home-title { margin-bottom: 40px; font-size: clamp(34px, 7vw, 48px); }
+      .entry-grid { width: min(100%, 620px); gap: 12px; }
+      .entry-card { min-height: 124px; grid-template-columns: 46px minmax(0, 1fr) 14px; gap: 11px; padding: 15px; border-radius: 14px; }
+      .entry-icon-wrap { width: 45px; height: 45px; border-radius: 11px; }
+      .entry-icon-wrap .icon { width: 22px; height: 22px; }
+      .entry-title { font-size: 14px; }
+      .entry-subtitle { font-size: 10px; }
+      .page-heading { margin-top: 23px; }
+      .auth-shell { min-height: calc(100svh - 50px); grid-template-columns: 1fr; gap: 21px; padding: 34px 0; }
+      .auth-intro { max-width: 500px; justify-self: center; text-align: center; }
+      .auth-title { font-size: clamp(32px, 8vw, 46px); }
+      .auth-intro-note { margin: 10px auto 0; font-size: 11px; }
+      .auth-flag { margin-top: 14px; }
+      .auth-panel { width: min(100%, 500px); }
+    }
+    @media (max-width: 560px) {
+      .sidebar { padding-right: 9px; padding-left: 9px; }
+      .brand { font-size: 13px; }
+      .primary-nav { margin-right: -9px; padding-right: 9px; }
+      .nav-link, .nav-logout { min-height: 34px; padding: 0 7px; font-size: 9px; }
+      .workspace { padding-right: 14px; padding-left: 14px; }
+      .topbar { min-height: 43px; }
+      .demo-status { gap: 5px; font-size: 8px; }
+      .account-label { max-width: 82px; font-size: 8px; }
+      .quiet-button { gap: 4px; padding: 0 6px; }
+      .quiet-button .icon { width: 13px; height: 13px; }
+      .home-view { min-height: calc(100svh - 110px); justify-content: flex-start; padding-top: 15vh; }
+      .home-title { margin-bottom: 35px; font-size: clamp(29px, 8.8vw, 39px); letter-spacing: .035em; }
+      .entry-grid { grid-template-columns: 1fr; gap: 11px; }
+      .entry-card { min-height: 96px; grid-template-columns: 44px minmax(0, 1fr) 14px; padding: 13px; }
+      .page-heading { align-items: flex-start; margin: 20px 0 15px; }
+      .page-heading h1 { font-size: 22px; }
+      .page-heading p { max-width: 230px; font-size: 10px; }
+      .heading-note { max-width: 105px; font-size: 9px; white-space: normal; text-align: right; }
+      .form-surface, .result-surface { padding: 15px 12px; }
+      .surface-title { margin-bottom: 14px; font-size: 13px; }
+      .field-grid { grid-template-columns: 1fr; gap: 11px; }
+      .field.full { grid-column: auto; }
+      .field label { font-size: 10px; }
+      .field input, .field select, .field textarea { min-height: 41px; font-size: 11px; }
+      .field textarea { min-height: 98px; }
+      .result-surface { min-height: 320px; }
+      .result-header { gap: 8px; }
+      .result-heading h2 { font-size: 12px; }
+      .demo-pill { padding: 3px 5px; font-size: 8px; }
+      .result-sign { min-height: 64px; gap: 9px; padding: 9px; }
+      .sign-glyph { width: 36px; height: 36px; }
+      .sign-name { font-size: 14px; }
+      .result-row { grid-template-columns: 91px minmax(0, 1fr); gap: 7px; padding: 8px; }
+      .result-row-label { gap: 6px; padding-right: 7px; font-size: 9px; }
+      .result-row-label .icon { width: 14px; height: 14px; }
+      .result-row-copy, .result-advice-list li { font-size: 9px; }
+      .result-duo { grid-template-columns: 1fr; gap: 6px; }
+      .result-duo .result-row { grid-template-columns: 91px minmax(0, 1fr); min-height: 40px; }
+      .result-duo .result-row-label { border-right: 1px solid rgba(77, 95, 117, .58); padding-right: 7px; }
+      .result-duo .result-row-copy { padding-left: 0; }
+      .result-disclaimer { flex-direction: column; gap: 2px; font-size: 8px; }
+      .auth-shell { padding: 27px 0; }
+      .auth-intro-note { max-width: 300px; }
+      .auth-panel { padding: 20px 15px; border-radius: 14px; }
+      .auth-tab { min-height: 42px; font-size: 14px; }
+      .auth-form { gap: 13px; padding-top: 18px; }
+      .auth-form .field input { min-height: 44px; }
+      .demo-control-row { align-items: flex-start; flex-direction: column; gap: 6px; }
+      .demo-control-row select { width: 100%; }
+      .history-toolbar { align-items: flex-start; flex-direction: column; gap: 8px; padding-bottom: 9px; }
+      .history-list-surface, .history-detail-surface { min-height: 310px; padding: 12px; }
+      .history-record { grid-template-columns: 30px minmax(0, 1fr) auto; gap: 7px; padding: 11px 2px; }
+      .history-record-icon { width: 28px; height: 28px; }
+      .record-type-tag { font-size: 8px; }
+      .history-pagination { align-items: flex-start; flex-direction: column; }
+      .history-detail-surface { position: static; }
+      .toast-region { top: 9px; right: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 1.7 6.3L20 10l-6.3 1.7L12 18l-1.7-6.3L4 10l6.3-1.7L12 2Z"/><path d="m19 15 .7 2.3L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.7L19 15Z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 15.6A8.7 8.7 0 0 1 8.4 3.5 9 9 0 1 0 20.5 15.6Z"/><path d="m17 3 .7 2.3L20 6l-2.3.7L17 9l-.7-2.3L14 6l2.3-.7L17 3Z"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5"/><path d="m15 16 4-4-4-4"/><path d="M19 12H9"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 8.8c0 5.2-8.8 11.2-8.8 11.2S3.2 14 3.2 8.8A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20.5 3.5C12 3.4 5.2 5.3 4 11.2c-.7 3.2 1.8 5.8 5 5.1 5.9-1.2 7.8-8 7.7-12.8Z"/><path d="M3 21c2.9-5.8 7-9.1 13-12"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.4a2 2 0 0 0 1.5-3.3 1.8 1.8 0 0 1 1.4-3h.8A4.9 4.9 0 0 0 22 9.8C22 6 17.5 3 12 3Z"/><circle cx="7.5" cy="11" r=".8"/><circle cx="10" cy="7.5" r=".8"/><circle cx="14.5" cy="7.5" r=".8"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24"><path d="M5 9h14M4 15h14M10 3 8 21M17 3l-2 18"/></symbol>
+    <symbol id="i-light" viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M8.5 14.5a7 7 0 1 1 7 0c-.9.6-1.5 1.4-1.5 2.5h-4c0-1.1-.6-1.9-1.5-2.5Z"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.8 19a1.4 1.4 0 0 0 1.2 2h16a1.4 1.4 0 0 0 1.2-2L12 3Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M6.2 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 11.8-3"/></symbol>
+  </svg>
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+
+  <main id="auth-view" class="view" aria-labelledby="auth-title">
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="原型信息">
+        <div class="brand"><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg><span>星梦智能助手</span></div>
+        <div class="sidebar-spacer"></div>
+        <div class="prototype-note"><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg><span>原型演示 · 数据仅为模拟<br>不调用真实 API，不创建真实用户</span></div>
+      </aside>
+      <section class="workspace">
+        <header class="topbar"><span class="demo-status"><span class="status-dot"></span>原型演示 · 数据仅为模拟</span><span class="account-status"><span class="account-label">未登录</span></span></header>
+        <div class="auth-shell">
+          <div class="auth-intro">
+            <h1 id="auth-title" class="auth-title">星梦智能助手</h1>
+            <p class="auth-intro-note">登录后可体验太阳星座娱乐解读、周公解梦和个人历史记录。</p>
+            <div class="auth-flag"><span class="status-dot"></span><span>原型演示 · 不保存账号信息</span></div>
+          </div>
+          <section class="auth-panel" aria-label="登录或注册">
+            <div class="auth-tabs" role="tablist" aria-label="账号操作">
+              <button id="login-tab" class="auth-tab" type="button" role="tab" aria-selected="true" aria-controls="login-form" data-auth-tab="login">登录</button>
+              <button id="register-tab" class="auth-tab" type="button" role="tab" aria-selected="false" aria-controls="register-form" data-auth-tab="register">注册</button>
+            </div>
+            <form id="login-form" class="auth-form" novalidate>
+              <div class="field"><label for="login-username">用户名 <span class="required-mark">必填</span></label><input id="login-username" name="username" autocomplete="username" required><div class="field-error" data-error-for="login-username"></div></div>
+              <div class="field"><label for="login-password">密码 <span class="required-mark">必填</span></label><input id="login-password" name="password" type="password" autocomplete="current-password" required><div class="field-error" data-error-for="login-password"></div></div>
+              <p id="login-message" class="auth-message" aria-live="polite"></p>
+              <button class="primary-button" type="submit">登录</button>
+            </form>
+            <form id="register-form" class="auth-form" novalidate hidden>
+              <div class="field"><label for="register-username">用户名 <span class="required-mark">必填</span></label><input id="register-username" name="username" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required><p class="field-hint">3–20 位，仅字母、数字、下划线</p><div class="field-error" data-error-for="register-username"></div></div>
+              <div class="field"><label for="register-password">密码 <span class="required-mark">必填</span></label><input id="register-password" name="password" type="password" autocomplete="new-password" required><div class="field-error" data-error-for="register-password"></div></div>
+              <div class="field"><label for="register-confirm">确认密码 <span class="required-mark">必填</span></label><input id="register-confirm" name="confirm" type="password" autocomplete="new-password" required><div class="field-error" data-error-for="register-confirm"></div></div>
+              <div class="field"><label for="register-email">邮箱 <span class="required-mark">必填</span></label><input id="register-email" name="email" type="email" autocomplete="email" required><div class="field-error" data-error-for="register-email"></div></div>
+              <p id="register-message" class="auth-message" aria-live="polite"></p>
+              <button class="primary-button" type="submit">注册</button>
+            </form>
+            <p class="auth-hint">原型模式：任意非空用户名和密码可体验登录。注册与登录仅在当前页面内模拟，不创建真实用户。</p>
+            <details class="demo-controls auth-demo-controls"><summary>模拟登录场景（仅原型）</summary><div class="demo-control-row"><label for="login-scenario">登录结果</label><select id="login-scenario"><option value="success">模拟登录成功</option><option value="invalid">模拟用户名或密码错误</option></select></div></details>
+            <p class="auth-footer">所有模拟数据仅保存在当前页面内存，刷新后清空</p>
+          </section>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="product-view" class="view" hidden>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand"><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg><span>星梦智能助手</span></div>
+        <nav class="primary-nav" aria-label="主导航">
+          <button class="nav-link" type="button" data-route="home" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg><span>主页</span></button>
+          <button class="nav-link" type="button" data-route="star"><svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg><span>星座星盘分析</span></button>
+          <button class="nav-link" type="button" data-route="dream"><svg class="icon" aria-hidden="true"><use href="#i-moon"></use></svg><span>周公解梦</span></button>
+          <button class="nav-link" type="button" data-route="history"><svg class="icon" aria-hidden="true"><use href="#i-history"></use></svg><span>历史记录</span></button>
+        </nav>
+        <div class="sidebar-spacer"></div>
+        <div class="prototype-note"><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg><span>原型演示 · 数据仅为模拟<br>不调用真实 API，不创建真实用户</span></div>
+        <button class="nav-logout" type="button" data-action="logout"><svg class="icon" aria-hidden="true"><use href="#i-logout"></use></svg><span>退出</span></button>
+      </aside>
+      <section class="workspace">
+        <header class="topbar"><span class="demo-status"><span class="status-dot"></span>原型演示 · 数据仅为模拟</span><span class="account-status"><span id="account-label" class="account-label">演示用户</span><button class="quiet-button" type="button" data-action="logout" aria-label="退出登录"><svg class="icon" aria-hidden="true"><use href="#i-logout"></use></svg><span>退出</span></button></span></header>
+
+        <section id="home-page" class="view home-view" data-page="home" aria-labelledby="home-title">
+          <h1 id="home-title" class="home-title" tabindex="-1">星梦智能助手</h1>
+          <div class="entry-grid">
+            <button class="entry-card" type="button" data-route="star"><span class="entry-icon-wrap"><svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg></span><span class="entry-copy"><span class="entry-title">星座星盘分析</span><span class="entry-subtitle">太阳星座 · 娱乐解读</span></span><svg class="icon entry-arrow" aria-hidden="true"><use href="#i-chevron"></use></svg></button>
+            <button class="entry-card dream-entry" type="button" data-route="dream"><span class="entry-icon-wrap"><svg class="icon" aria-hidden="true"><use href="#i-moon"></use></svg></span><span class="entry-copy"><span class="entry-title">周公解梦</span><span class="entry-subtitle">梦境寓意 · 温暖共情</span></span><svg class="icon entry-arrow" aria-hidden="true"><use href="#i-chevron"></use></svg></button>
+          </div>
+        </section>
+
+        <section id="star-page" class="view" data-page="star" aria-labelledby="star-title" hidden>
+          <header class="page-heading"><div><h1 id="star-title" tabindex="-1">星座星盘分析</h1><p>仅做太阳星座与娱乐性解读</p></div><span class="heading-note">健康与运势仅供娱乐</span></header>
+          <div class="analysis-layout">
+            <form id="star-form" class="surface form-surface" novalidate>
+              <h2 class="surface-title">填写出生信息</h2>
+              <div class="field-grid">
+                <div class="field"><label for="star-date">出生日期 <span class="required-mark">必填</span></label><input id="star-date" name="birthDate" type="date" min="1970-01-01" max="2010-12-31" required><div class="field-error" data-error-for="star-date"></div></div>
+                <div class="field"><label for="star-time">出生时间 <span class="required-mark">必填</span></label><input id="star-time" name="birthTime" type="time" step="60" required><div class="field-error" data-error-for="star-time"></div></div>
+                <div class="field"><label for="star-city">城市 <span class="required-mark">必填</span></label><input id="star-city" name="city" required placeholder="请输入城市"><div class="field-error" data-error-for="star-city"></div></div>
+                <div class="field"><label for="star-gender">性别 <span class="required-mark">必填</span></label><select id="star-gender" name="gender" required><option value="">请选择</option><option>男</option><option>女</option></select><div class="field-error" data-error-for="star-gender"></div></div>
+                <div class="field"><label for="star-relationship">情感状态 <span class="required-mark">必填</span></label><select id="star-relationship" name="relationship" required><option value="">请选择</option><option>单身</option><option>恋爱</option><option>已婚</option></select><div class="field-error" data-error-for="star-relationship"></div></div>
+                <div class="field"><label for="star-occupation">职业 <span class="required-mark">必填</span></label><input id="star-occupation" name="occupation" required placeholder="请输入职业"><div class="field-error" data-error-for="star-occupation"></div></div>
+                <div class="field full"><label for="star-focus">关注点 <span class="required-mark">必填</span></label><input id="star-focus" name="focus" required placeholder="例如：事业发展、关系沟通"><div class="field-error" data-error-for="star-focus"></div></div>
+              </div>
+              <div class="form-actions"><button class="primary-button" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg><span>开始分析</span></button><p class="disclaimer">太阳星座娱乐解读，不构成诊断或确定性预测。</p></div>
+              <details class="demo-controls"><summary>模拟分析场景（仅原型）</summary><div class="demo-control-row"><label for="star-scenario">结果状态</label><select id="star-scenario"><option value="success">模拟成功</option><option value="timeout">模拟超时</option><option value="upstream">模拟上游异常</option><option value="structure">模拟结构错误</option></select></div></details>
+            </form>
+            <section id="star-result" class="surface result-surface" aria-live="polite" aria-label="星座分析结果">
+              <div class="result-header"><span class="result-mark"><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg></span><div class="result-heading"><h2>星座分析结果</h2><p>完成必填信息后，这里会显示模拟解读</p></div><span class="demo-pill">模拟结果</span></div>
+              <div class="result-placeholder"><span class="placeholder-icon"><svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg></span><strong>等待开始分析</strong><p>提交出生日期、时间、城市、性别、情感状态、职业和关注点后，查看太阳星座模拟结果。</p></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="dream-page" class="view" data-page="dream" aria-labelledby="dream-title" hidden>
+          <header class="page-heading"><div><h1 id="dream-title" tabindex="-1">周公解梦</h1><p>用温暖、共情的方式理解梦境</p></div><span class="heading-note">健康角度仅供娱乐</span></header>
+          <div class="analysis-layout">
+            <form id="dream-form" class="surface form-surface" novalidate>
+              <h2 class="surface-title">描述梦境与近期状态</h2>
+              <div class="field-grid">
+                <div class="field full"><label for="dream-text">梦境 <span class="required-mark">必填</span></label><textarea id="dream-text" name="dream" required placeholder="请描述你记得的梦境内容"></textarea><p class="field-hint"><span id="dream-length">0</span> 字 · 去除首尾空白后至少 10 字</p><div class="field-error" data-error-for="dream-text"></div></div>
+                <div class="field full"><label for="dream-time">做梦时间 <span class="required-mark">必填</span></label><input id="dream-time" name="dreamTime" type="datetime-local" required><div class="field-error" data-error-for="dream-time"></div></div>
+                <div class="field"><label for="dream-gender">性别 <span class="required-mark">必填</span></label><select id="dream-gender" name="gender" required><option value="">请选择</option><option>男</option><option>女</option></select><div class="field-error" data-error-for="dream-gender"></div></div>
+                <div class="field"><label for="dream-age">年龄 <span class="required-mark">必填</span></label><select id="dream-age" name="ageGroup" required><option value="">请选择</option><option>18–25</option><option>26–35</option><option>36–45</option><option>46–55</option><option>56+</option></select><div class="field-error" data-error-for="dream-age"></div></div>
+                <div class="field"><label for="dream-occupation">职业 <span class="required-mark">必填</span></label><input id="dream-occupation" name="occupation" required placeholder="请输入职业"><div class="field-error" data-error-for="dream-occupation"></div></div>
+                <div class="field"><label for="dream-state">近期状态 <span class="required-mark">必填</span></label><input id="dream-state" name="recentState" required placeholder="简单描述近期状态"><div class="field-error" data-error-for="dream-state"></div></div>
+                <div class="field full"><label for="dream-focus">关注点 <span class="required-mark">必填</span></label><input id="dream-focus" name="focus" required placeholder="例如：工作变化、关系相处"><div class="field-error" data-error-for="dream-focus"></div></div>
+              </div>
+              <div class="form-actions"><button class="primary-button violet" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg><span>开始解梦</span></button><p class="disclaimer">梦境解读仅供娱乐，不构成诊断或确定性预测。</p></div>
+              <details class="demo-controls"><summary>模拟分析场景（仅原型）</summary><div class="demo-control-row"><label for="dream-scenario">结果状态</label><select id="dream-scenario"><option value="success">模拟成功</option><option value="timeout">模拟超时</option><option value="upstream">模拟上游异常</option><option value="structure">模拟结构错误</option></select></div></details>
+            </form>
+            <section id="dream-result" class="surface result-surface" aria-live="polite" aria-label="解梦分析结果">
+              <div class="result-header"><span class="result-mark"><svg class="icon" aria-hidden="true"><use href="#i-moon"></use></svg></span><div class="result-heading"><h2>解梦结果</h2><p>完成必填信息后，这里会显示模拟解读</p></div><span class="demo-pill">模拟结果</span></div>
+              <div class="result-placeholder"><span class="placeholder-icon"><svg class="icon" aria-hidden="true"><use href="#i-moon"></use></svg></span><strong>等待开始解梦</strong><p>提交梦境、做梦时间、性别、年龄、职业、近期状态和关注点后，查看模拟解读。</p></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="history-page" class="view" data-page="history" aria-labelledby="history-title" hidden>
+          <header class="page-heading"><div><h1 id="history-title" tabindex="-1">历史记录</h1><p>仅展示当前演示用户的模拟分析结果</p></div><span class="heading-note">时间倒序 · 每页 20 条</span></header>
+          <div class="history-toolbar">
+            <div class="filter-tabs" role="group" aria-label="记录类型筛选"><button class="filter-tab" type="button" data-filter="all" aria-pressed="true">全部</button><button class="filter-tab" type="button" data-filter="star" aria-pressed="false">星座</button><button class="filter-tab" type="button" data-filter="dream" aria-pressed="false">解梦</button></div>
+            <span class="heading-note">成功分析后加入 · 不保存原始输入</span>
+          </div>
+          <div class="history-layout">
+            <section class="surface history-list-surface" aria-label="历史记录列表">
+              <div class="history-list-head"><h2>我的分析</h2><span id="history-count" class="history-count">0 条记录</span></div>
+              <div id="history-list" class="history-records"></div>
+              <div id="history-empty" class="empty-state" hidden><span class="placeholder-icon"><svg class="icon" aria-hidden="true"><use href="#i-history"></use></svg></span><strong>暂无历史记录</strong><p>完成一次模拟分析后，结果会显示在这里。</p><button class="primary-button" type="button" data-route="star">开始星座分析</button></div>
+              <div id="history-pagination" class="history-pagination"><span id="history-page-label">第 1 页</span><div class="pagination-controls"><button id="history-prev" class="pagination-button" type="button" aria-label="上一页" disabled><svg class="icon" aria-hidden="true"><use href="#i-left"></use></svg></button><span id="history-page-number" class="page-number">1 / 1</span><button id="history-next" class="pagination-button" type="button" aria-label="下一页" disabled><svg class="icon" aria-hidden="true"><use href="#i-right"></use></svg></button></div></div>
+              <details class="demo-controls history-demo-controls"><summary>历史演示数据（仅原型）</summary><div class="demo-control-row"><label for="history-scenario">列表状态</label><select id="history-scenario"><option value="sample">3 条示例记录</option><option value="empty">空状态</option><option value="pages">23 条分页示例</option></select></div></details>
+            </section>
+            <section id="history-detail" class="surface history-detail-surface" aria-live="polite" aria-label="历史结果详情"><div class="detail-placeholder"><span class="placeholder-icon"><svg class="icon" aria-hidden="true"><use href="#i-spark"></use></svg></span><strong>选择一条记录</strong><p>选择左侧记录可重新查看已保存的模拟分析结果。</p></div></section>
+          </div>
+        </section>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+      const PAGE_SIZE = 20;
+      const mockAccounts = [{ username: "xingmeng_demo", email: "demo@xingmeng.test" }];
+      const state = { currentUser: null, page: "auth", historyFilter: "all", historyPage: 1, selectedRecordId: null, records: [], timers: new Map() };
+      const $ = (selector, root) => (root || document).querySelector(selector);
+      const $$ = (selector, root) => Array.from((root || document).querySelectorAll(selector));
+      const icon = (name, className) => '<svg class="' + (className || "icon") + '" aria-hidden="true"><use href="#i-' + name + '"></use></svg>';
+      const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+
+      function setFieldError(id, message) {
+        const input = document.getElementById(id);
+        const error = $('[data-error-for="' + id + '"]');
+        if (!input || !error) return;
+        input.setAttribute("aria-invalid", message ? "true" : "false");
+        error.textContent = message || "";
+      }
+      function clearErrors(form) {
+        $$("[data-error-for]", form).forEach(error => {
+          const input = document.getElementById(error.dataset.errorFor);
+          if (input) input.setAttribute("aria-invalid", "false");
+          error.textContent = "";
+        });
+      }
+      function message(id, text, success) {
+        const element = document.getElementById(id);
+        element.textContent = text || "";
+        element.classList.toggle("success", Boolean(success));
+      }
+      function notify(text, kind) {
+        const toast = document.createElement("div");
+        toast.className = "toast" + (kind ? " " + kind : "");
+        toast.textContent = text;
+        $("#toast-region").append(toast);
+        window.setTimeout(() => toast.remove(), 3200);
+      }
+      function setAuthMode(mode, text, success) {
+        $("#login-tab").setAttribute("aria-selected", String(mode === "login"));
+        $("#register-tab").setAttribute("aria-selected", String(mode === "register"));
+        $("#login-form").hidden = mode !== "login";
+        $("#register-form").hidden = mode !== "register";
+        message("login-message", "");
+        message("register-message", "");
+        clearErrors($("#login-form"));
+        clearErrors($("#register-form"));
+        if (text) message(mode === "login" ? "login-message" : "register-message", text, success);
+        if (mode === "login") $("#login-username").focus({ preventScroll: true });
+      }
+      function setPage(page) {
+        if (page !== "auth" && !state.currentUser) {
+          setPage("auth");
+          setAuthMode("login");
+          notify("请先登录", "error");
+          return;
+        }
+        state.page = page;
+        $("#auth-view").hidden = page !== "auth";
+        $("#product-view").hidden = page === "auth";
+        $$(".view[data-page]").forEach(view => { view.hidden = view.dataset.page !== page; });
+        $$(".nav-link[data-route]").forEach(link => {
+          if (link.dataset.route === page) link.setAttribute("aria-current", "page");
+          else link.removeAttribute("aria-current");
+        });
+        if (page === "history") renderHistory();
+        const heading = document.getElementById(page + "-title");
+        if (heading) window.requestAnimationFrame(() => heading.focus({ preventScroll: true }));
+      }
+      function signIn(username) {
+        state.currentUser = { id: "demo:" + username.trim().toLowerCase(), username: username.trim() };
+        $("#account-label").textContent = "演示用户 · " + state.currentUser.username;
+        setPage("home");
+      }
+      function logout() {
+        state.timers.forEach(timer => window.clearTimeout(timer));
+        state.timers.clear();
+        setBusy("star", false);
+        setBusy("dream", false);
+        state.currentUser = null;
+        $("#login-password").value = "";
+        $("#login-username").value = "";
+        setPage("auth");
+        setAuthMode("login");
+        notify("已退出，演示会话已结束");
+      }
+      function validateLogin() {
+        clearErrors($("#login-form"));
+        let valid = true;
+        if (!$("#login-username").value.trim()) { setFieldError("login-username", "请输入用户名"); valid = false; }
+        if (!$("#login-password").value) { setFieldError("login-password", "请输入密码"); valid = false; }
+        return valid;
+      }
+      function validateRegistration() {
+        clearErrors($("#register-form"));
+        const username = $("#register-username").value;
+        const password = $("#register-password").value;
+        const confirm = $("#register-confirm").value;
+        const email = $("#register-email").value.trim();
+        let valid = true;
+        const usernameLength = Array.from(username).length;
+        if (!/^[A-Za-z0-9_]+$/.test(username) || usernameLength < 3 || usernameLength > 20) {
+          setFieldError("register-username", "用户名须为 3–20 位字母、数字或下划线"); valid = false;
+        }
+        if (Array.from(password).length < 6 || Array.from(password).length > 20) {
+          setFieldError("register-password", "密码须为 6–20 个字符"); valid = false;
+        }
+        if (Array.from(confirm).length < 6 || Array.from(confirm).length > 20) {
+          setFieldError("register-confirm", "确认密码须为 6–20 个字符"); valid = false;
+        } else if (password !== confirm) { setFieldError("register-confirm", "两次密码输入不一致"); valid = false; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setFieldError("register-email", "请输入格式正确的邮箱"); valid = false; }
+        if (!valid) return false;
+        if (mockAccounts.some(account => account.username.toLowerCase() === username.toLowerCase())) {
+          setFieldError("register-username", "用户名已存在"); valid = false;
+        }
+        if (mockAccounts.some(account => account.email.toLowerCase() === email.toLowerCase())) {
+          setFieldError("register-email", "邮箱已注册"); valid = false;
+        }
+        return valid;
+      }
+      $("#login-tab").addEventListener("click", () => setAuthMode("login"));
+      $("#register-tab").addEventListener("click", () => setAuthMode("register"));
+      $("#login-form").addEventListener("submit", event => {
+        event.preventDefault();
+        message("login-message", "");
+        if (!validateLogin()) return;
+        if ($("#login-scenario").value === "invalid") { message("login-message", "用户名或密码错误"); return; }
+        signIn($("#login-username").value);
+        notify("模拟登录成功");
+      });
+      $("#register-form").addEventListener("submit", event => {
+        event.preventDefault();
+        message("register-message", "");
+        if (!validateRegistration()) return;
+        const username = $("#register-username").value.trim();
+        mockAccounts.push({ username, email: $("#register-email").value.trim().toLowerCase() });
+        $("#login-username").value = username;
+        $("#login-password").value = "";
+        setAuthMode("login", "注册成功，请登录", true);
+      });
+
+      function signFor(dateValue) {
+        if (!dateValue) return "";
+        const parts = dateValue.split("-");
+        const n = Number(parts[1]) * 100 + Number(parts[2]);
+        if (n >= 1222 || n <= 119) return "摩羯座";
+        if (n <= 218) return "水瓶座";
+        if (n <= 320) return "双鱼座";
+        if (n <= 419) return "白羊座";
+        if (n <= 520) return "金牛座";
+        if (n <= 620) return "双子座";
+        if (n <= 722) return "巨蟹座";
+        if (n <= 822) return "狮子座";
+        if (n <= 922) return "处女座";
+        if (n <= 1022) return "天秤座";
+        if (n <= 1121) return "天蝎座";
+        return "射手座";
+      }
+      function starResult(sign) {
+        return {
+          sign: sign || "太阳星座",
+          traits: "你观察细致，也愿意认真对待重要的人和事。给自己留一点弹性，反而更容易发挥稳定。",
+          career: "适合把手头目标拆成清晰的小步骤。主动沟通进度，会让协作更顺畅。",
+          love: "真诚表达和耐心倾听都很重要。把感受说清楚，也给彼此留出回应的空间。",
+          health: "留意规律作息与日常放松，把照顾自己放进普通的一天里。",
+          color: "海盐青", number: "6",
+          advice: "本周先选一件最重要的小事完成；其他安排按节奏推进，不必一次解决所有问题。"
+        };
+      }
+      function dreamResult() {
+        return {
+          meaning: "这个梦境可能映照了你对变化的感受。可以把它当作一次整理心情的机会，不必急着寻找唯一答案。",
+          career: "近期适合先梳理优先顺序，再处理需要专注的任务。遇到不确定的地方，及时确认会更安心。",
+          love: "给重要的人留一点倾听和交流的时间。坦诚、温和地表达，比猜测对方的想法更有帮助。",
+          health: "如果最近节奏偏紧，可以关注休息和放松，让自己有机会慢下来。",
+          advice: ["把醒来后的感受记下来，看看它和近期生活是否有呼应。", "选一件能让自己安心的小事，今天就为它留出时间。", "遇到反复担心的事情，可以和信任的人聊一聊。"],
+          rating: "普通", overall: "整体偏向一次温和的情绪整理，不必把梦境当作预言。"
+        };
+      }
+      function resultHeader(kind) {
+        const title = kind === "star" ? "星座分析结果" : "解梦结果";
+        const sub = kind === "star" ? "太阳星座 · 模拟生成" : "温暖共情 · 模拟生成";
+        return '<div class="result-header"><span class="result-mark">' + icon(kind === "star" ? "spark" : "moon") + '</span><div class="result-heading"><h2>' + title + '</h2><p>' + sub + '</p></div><span class="demo-pill">模拟结果</span></div>';
+      }
+      function renderStar(result) {
+        return resultHeader("star") + '<div class="result-body">' +
+          '<div class="result-sign"><span class="sign-glyph">' + icon("star") + '</span><div class="sign-copy"><span class="result-kicker">太阳星座</span><strong class="sign-name">' + escapeHtml(result.sign) + '</strong></div></div>' +
+          '<div class="result-row"><div class="result-row-label">' + icon("user") + '<span>性格</span></div><div class="result-row-copy">' + escapeHtml(result.traits) + '</div></div>' +
+          '<div class="result-row"><div class="result-row-label">' + icon("briefcase") + '<span>事业运势</span></div><div class="result-row-copy">' + escapeHtml(result.career) + '</div></div>' +
+          '<div class="result-row"><div class="result-row-label">' + icon("heart") + '<span>感情运势</span></div><div class="result-row-copy">' + escapeHtml(result.love) + '</div></div>' +
+          '<div class="result-row"><div class="result-row-label">' + icon("leaf") + '<span>健康提醒</span></div><div class="result-row-copy">' + escapeHtml(result.health) + '</div></div>' +
+          '<div class="result-duo"><div class="result-row"><div class="result-row-label">' + icon("palette") + '<span>幸运色</span></div><div class="result-row-copy">' + escapeHtml(result.color) + '</div></div><div class="result-row"><div class="result-row-label">' + icon("hash") + '<span>幸运数字</span></div><div class="result-row-copy">' + escapeHtml(result.number) + '</div></div></div>' +
+          '<div class="result-row advice-row"><div class="result-row-label">' + icon("light") + '<span>建议</span></div><div class="result-row-copy">' + escapeHtml(result.advice) + '</div></div></div>' +
+          '<div class="result-disclaimer"><span>仅供娱乐，不构成诊断或确定性预测。</span><span>结果为明确标注的模拟数据</span></div>';
+      }
+      function renderDream(result) {
+        const advice = result.advice.map(item => "<li>" + escapeHtml(item) + "</li>").join("");
+        return resultHeader("dream") + '<div class="result-body">' +
+          '<div class="result-row"><div class="result-row-label">' + icon("spark") + '<span>核心寓意</span></div><div class="result-row-copy">' + escapeHtml(result.meaning) + '</div></div>' +
+          '<div class="result-row"><div class="result-row-label">' + icon("briefcase") + '<span>事业角度</span></div><div class="result-row-copy">' + escapeHtml(result.career) + '</div></div>' +
+          '<div class="result-row"><div class="result-row-label">' + icon("heart") + '<span>感情角度</span></div><div class="result-row-copy">' + escapeHtml(result.love) + '</div></div>' +
+          '<div class="result-row"><div class="result-row-label">' + icon("leaf") + '<span>健康角度</span></div><div class="result-row-copy">' + escapeHtml(result.health) + '</div></div>' +
+          '<div class="result-row"><div class="result-row-label">' + icon("light") + '<span>建议</span></div><div class="result-row-copy"><ul class="result-advice-list">' + advice + '</ul></div></div>' +
+          '<div class="result-row"><div class="result-row-label">' + icon("star") + '<span>整体评价</span></div><div class="result-row-copy rating-row"><span class="rating-chip">' + escapeHtml(result.rating) + '</span><span>' + escapeHtml(result.overall) + '</span></div></div></div>' +
+          '<div class="result-disclaimer"><span>仅供娱乐，不构成诊断或确定性预测。</span><span>结果为明确标注的模拟数据</span></div>';
+      }
+      function showLoading(kind) {
+        const root = document.getElementById(kind + "-result");
+        root.innerHTML = resultHeader(kind) + '<div class="loading-content" role="status"><span class="spinner" aria-hidden="true"></span><p>' + (kind === "star" ? "正在生成模拟星座解读…" : "正在生成模拟解梦结果…") + '</p><small>本原型不调用真实 API</small></div>';
+      }
+      function showError(kind, scenario) {
+        const messages = {
+          timeout: ["分析超时", "分析超时，请稍后重试"],
+          upstream: ["分析服务暂不可用", "分析服务暂不可用，请稍后重试"],
+          structure: ["暂时无法读取分析结果", "暂时无法读取分析结果，请稍后重试"]
+        };
+        const copy = messages[scenario] || messages.upstream;
+        document.getElementById(kind + "-result").innerHTML = resultHeader(kind) +
+          '<div class="error-state"><span class="result-mark">' + icon("alert") + '</span><h3>' + copy[0] + '</h3><p>' + copy[1] + '<br>当前为模拟错误状态，未生成或保存分析记录。</p><div class="error-actions"><button class="secondary-button" type="button" data-retry="' + kind + '">' + icon("rotate") + '<span>重试</span></button><button class="secondary-button" type="button" data-edit="' + kind + '">修改信息</button></div></div>';
+      }
+      function validStar() {
+        const form = $("#star-form");
+        clearErrors(form);
+        let valid = true;
+        const date = $("#star-date").value;
+        if (!date || date < "1970-01-01" || date > "2010-12-31") { setFieldError("star-date", "请选择 1970-01-01 至 2010-12-31 之间的日期"); valid = false; }
+        if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test($("#star-time").value)) { setFieldError("star-time", "请选择 00:00–23:59 之间的时间"); valid = false; }
+        ["star-city", "star-occupation", "star-focus"].forEach(id => { if (!$("#" + id).value.trim()) { setFieldError(id, "此项为必填，请填写后再提交"); valid = false; } });
+        if (!["男", "女"].includes($("#star-gender").value)) { setFieldError("star-gender", "请选择男或女"); valid = false; }
+        if (!["单身", "恋爱", "已婚"].includes($("#star-relationship").value)) { setFieldError("star-relationship", "请选择单身、恋爱或已婚"); valid = false; }
+        return valid;
+      }
+      function validDream() {
+        const form = $("#dream-form");
+        clearErrors(form);
+        let valid = true;
+        if (Array.from($("#dream-text").value.trim()).length < 10) { setFieldError("dream-text", "请填写至少 10 个字符的梦境内容"); valid = false; }
+        const time = $("#dream-time").value;
+        if (!time) { setFieldError("dream-time", "请选择做梦时间"); valid = false; }
+        else if (new Date(time).getTime() > Date.now()) { setFieldError("dream-time", "做梦时间不能晚于当前时间"); valid = false; }
+        if (!["男", "女"].includes($("#dream-gender").value)) { setFieldError("dream-gender", "请选择男或女"); valid = false; }
+        if (!["18–25", "26–35", "36–45", "46–55", "56+"].includes($("#dream-age").value)) { setFieldError("dream-age", "请选择年龄区间"); valid = false; }
+        ["dream-occupation", "dream-state", "dream-focus"].forEach(id => { if (!$("#" + id).value.trim()) { setFieldError(id, "此项为必填，请填写后再提交"); valid = false; } });
+        return valid;
+      }
+      function setBusy(kind, busy) {
+        const button = $('button[type="submit"]', document.getElementById(kind + "-form"));
+        button.disabled = busy;
+        button.querySelector("span").textContent = busy ? "处理中…" : (kind === "star" ? "开始分析" : "开始解梦");
+      }
+      function runAnalysis(kind) {
+        const valid = kind === "star" ? validStar() : validDream();
+        if (!valid) {
+          const first = $('[aria-invalid="true"]', document.getElementById(kind + "-form"));
+          if (first) first.focus();
+          return;
+        }
+        const scenario = $("#" + kind + "-scenario").value;
+        const oldTimer = state.timers.get(kind);
+        if (oldTimer) window.clearTimeout(oldTimer);
+        setBusy(kind, true);
+        showLoading(kind);
+        const timer = window.setTimeout(() => {
+          setBusy(kind, false);
+          state.timers.delete(kind);
+          if (scenario !== "success") { showError(kind, scenario); return; }
+          const result = kind === "star" ? starResult(signFor($("#star-date").value)) : dreamResult();
+          document.getElementById(kind + "-result").innerHTML = kind === "star" ? renderStar(result) : renderDream(result);
+          addHistory(kind, result);
+          notify("模拟分析完成，结果已加入当前用户的历史记录");
+        }, 900);
+        state.timers.set(kind, timer);
+      }
+      $("#star-form").addEventListener("submit", event => { event.preventDefault(); runAnalysis("star"); });
+      $("#dream-form").addEventListener("submit", event => { event.preventDefault(); runAnalysis("dream"); });
+      $("#dream-text").addEventListener("input", event => {
+        $("#dream-length").textContent = String(Array.from(event.currentTarget.value.trim()).length);
+        if (event.currentTarget.getAttribute("aria-invalid") === "true") setFieldError("dream-text", "");
+      });
+      function localDateTimeValue(date) {
+        const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+        return local.toISOString().slice(0, 16);
+      }
+      $("#dream-time").max = localDateTimeValue(new Date());
+
+      function formatDate(date) { return new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeStyle: "short" }).format(date); }
+      function record(id, type, createdAt, result, userId) {
+        return { id: id, type: type, createdAt: createdAt, result: result, userId: userId || (state.currentUser ? state.currentUser.id : "demo:xingmeng_demo") };
+      }
+      function seedRecords(count, owner) {
+        const rows = [];
+        for (let i = 0; i < count; i += 1) {
+          const type = i % 2 === 0 ? "star" : "dream";
+          const result = type === "star" ? starResult(i % 4 === 0 ? "狮子座" : i % 4 === 2 ? "双子座" : "天秤座") : dreamResult();
+          rows.push(record("seed-" + String(i + 1).padStart(3, "0"), type, new Date(Date.now() - (i + 1) * 86400000 - i * 330000), result, owner));
+        }
+        return rows;
+      }
+      function addHistory(type, result) {
+        const id = "analysis-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7);
+        state.records.push(record(id, type, new Date(), result, state.currentUser.id));
+        state.selectedRecordId = id;
+      }
+      function titleFor(recordItem) {
+        return recordItem.type === "star" ? "太阳星座 · " + recordItem.result.sign : "周公解梦 · 模拟结果";
+      }
+      function historyDetail(recordItem) {
+        const kindLabel = recordItem.type === "star" ? "星座分析" : "解梦分析";
+        const content = recordItem.type === "star" ? renderStar(recordItem.result) : renderDream(recordItem.result);
+        $("#history-detail").innerHTML = '<div class="detail-meta"><strong>' + kindLabel + ' · 模拟记录</strong><span>' + escapeHtml(formatDate(recordItem.createdAt)) + '</span></div>' + content;
+      }
+      function renderHistory() {
+        const userId = state.currentUser ? state.currentUser.id : "";
+        const rows = state.records.filter(item => item.userId === userId && (state.historyFilter === "all" || item.type === state.historyFilter))
+          .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || String(b.id).localeCompare(String(a.id)));
+        const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+        state.historyPage = Math.min(Math.max(state.historyPage, 1), pageCount);
+        const start = (state.historyPage - 1) * PAGE_SIZE;
+        const visible = rows.slice(start, start + PAGE_SIZE);
+        $("#history-count").textContent = rows.length + " 条记录";
+        $("#history-page-label").textContent = "第 " + state.historyPage + " 页 · 共 " + rows.length + " 条";
+        $("#history-page-number").textContent = state.historyPage + " / " + pageCount;
+        $("#history-prev").disabled = state.historyPage <= 1;
+        $("#history-next").disabled = state.historyPage >= pageCount;
+        $("#history-pagination").hidden = rows.length === 0;
+        $("#history-empty").hidden = rows.length !== 0;
+        $("#history-list").hidden = rows.length === 0;
+        $$(".filter-tab").forEach(tab => tab.setAttribute("aria-pressed", String(tab.dataset.filter === state.historyFilter)));
+        if (!rows.length) {
+          $("#history-list").innerHTML = "";
+          $("#history-detail").innerHTML = '<div class="detail-placeholder"><span class="placeholder-icon">' + icon("history") + '</span><strong>暂无历史详情</strong><p>完成一次模拟分析后，可在这里查看结果。</p></div>';
+          return;
+        }
+        $("#history-list").innerHTML = visible.map(item =>
+          '<button class="history-record" type="button" data-record-id="' + escapeHtml(item.id) + '" data-type="' + item.type + '" aria-current="' + String(item.id === state.selectedRecordId) + '">' +
+          '<span class="history-record-icon">' + icon(item.type === "star" ? "star" : "moon") + '</span>' +
+          '<span class="history-record-copy"><span class="history-record-title">' + escapeHtml(titleFor(item)) + '</span><span class="history-record-time">' + escapeHtml(formatDate(item.createdAt)) + '</span></span>' +
+          '<span class="record-type-tag">' + (item.type === "star" ? "星座" : "解梦") + '</span></button>'
+        ).join("");
+        const selected = rows.find(item => item.id === state.selectedRecordId) || visible[0];
+        state.selectedRecordId = selected.id;
+        historyDetail(selected);
+        const button = Array.from($$("#history-list [data-record-id]")).find(el => el.dataset.recordId === selected.id);
+        if (button) button.setAttribute("aria-current", "true");
+      }
+      $$(".filter-tab").forEach(tab => tab.addEventListener("click", () => {
+        state.historyFilter = tab.dataset.filter;
+        state.historyPage = 1;
+        state.selectedRecordId = null;
+        renderHistory();
+      }));
+      $("#history-list").addEventListener("click", event => {
+        const button = event.target.closest("[data-record-id]");
+        if (!button) return;
+        state.selectedRecordId = button.dataset.recordId;
+        renderHistory();
+      });
+      $("#history-prev").addEventListener("click", () => { state.historyPage -= 1; renderHistory(); });
+      $("#history-next").addEventListener("click", () => { state.historyPage += 1; renderHistory(); });
+      $("#history-scenario").addEventListener("change", event => {
+        const value = event.currentTarget.value;
+        const owner = state.currentUser ? state.currentUser.id : "demo:xingmeng_demo";
+        state.records = value === "empty" ? [] : seedRecords(value === "pages" ? 23 : 3, owner);
+        state.historyPage = 1;
+        state.selectedRecordId = null;
+        renderHistory();
+      });
+
+      document.addEventListener("click", event => {
+        const route = event.target.closest("[data-route]");
+        if (route) { setPage(route.dataset.route); return; }
+        const action = event.target.closest("[data-action]");
+        if (action && action.dataset.action === "logout") { logout(); return; }
+        const retry = event.target.closest("[data-retry]");
+        if (retry) { runAnalysis(retry.dataset.retry); return; }
+        const edit = event.target.closest("[data-edit]");
+        if (edit) {
+          const form = document.getElementById(edit.dataset.edit + "-form");
+          const first = $('[aria-invalid="true"]', form);
+          (first || $("input, textarea, select", form)).focus();
+        }
+      });
+      document.addEventListener("change", event => {
+        const input = event.target;
+        if (input.matches("input, select, textarea") && input.getAttribute("aria-invalid") === "true" && input.value.trim()) setFieldError(input.id, "");
+      });
+      state.records = seedRecords(3, "demo:xingmeng_demo");
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
